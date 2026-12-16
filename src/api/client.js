@@ -1,16 +1,28 @@
 /**
  * Centralized API client for talking to our Django REST Framework backend
- * and building WebSocket URLs for Django Channels.
- *
- * All requests use relative `/api/...` paths so Vite's dev proxy forwards them
- * cleanly to http://127.0.0.1:8000 without CORS issues.
+ * (with SimpleJWT Bearer tokens) and building WebSocket URLs.
  */
+
+function formatApiError(data, statusCode) {
+  if (!data || typeof data !== 'object') return `Request failed (${statusCode})`
+  if (typeof data.detail === 'string') return data.detail
+
+  // Flatten DRF field validation errors like { phone_number: ["Already exists"] }
+  const messages = []
+  for (const [field, errs] of Object.entries(data)) {
+    if (Array.isArray(errs)) {
+      messages.push(`${field}: ${errs.join(', ')}`)
+    } else if (typeof errs === 'string') {
+      messages.push(`${field}: ${errs}`)
+    }
+  }
+  return messages.length > 0 ? messages.join(' | ') : `Request failed (${statusCode})`
+}
 
 async function request(path, options = {}) {
   const token = localStorage.getItem('pharmacm_token')
   const headers = { ...(options.headers || {}) }
 
-  // Only set JSON content-type when not sending FormData (file uploads)
   if (!(options.body instanceof FormData) && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json'
   }
@@ -22,7 +34,7 @@ async function request(path, options = {}) {
   const data = await response.json().catch(() => ({}))
 
   if (!response.ok) {
-    throw new Error(data.detail || `Request failed (${response.status})`)
+    throw new Error(formatApiError(data, response.status))
   }
   return data
 }
@@ -34,6 +46,38 @@ export function buildWsUrl(wsPath) {
 }
 
 export const api = {
+  // --- Auth (SimpleJWT) ---
+  login(phoneNumber, password) {
+    return request('/api/auth/login/', {
+      method: 'POST',
+      body: JSON.stringify({ phone_number: phoneNumber, password }),
+    })
+  },
+  registerUser(body) {
+    return request('/api/auth/register/', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    })
+  },
+  registerPharmacy(body) {
+    return request('/api/auth/register-pharmacy/', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    })
+  },
+  refreshToken(refresh) {
+    return request('/api/auth/token/refresh/', {
+      method: 'POST',
+      body: JSON.stringify({ refresh }),
+    })
+  },
+  getMe() {
+    return request('/api/auth/me/')
+  },
+  getDemoAccounts() {
+    return request('/api/auth/demo-accounts/')
+  },
+
   // --- Pharmacies ---
   getPharmacies(params = {}) {
     const qs = new URLSearchParams()

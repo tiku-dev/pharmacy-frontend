@@ -1,9 +1,10 @@
 /**
- * AuthContext manages optional JWT login and keeps the user's GPS location
- * (defaulting to Yaoundé Centre-Ville so the map always works immediately).
+ * AuthContext manages SimpleJWT authentication (access + refresh tokens)
+ * and keeps the user's GPS location (defaulting to Yaoundé Centre-Ville).
  */
 
 import { createContext, useContext, useState } from 'react'
+import { api } from '../api/client'
 
 const AuthContext = createContext(null)
 
@@ -24,18 +25,48 @@ export function AuthProvider({ children }) {
 
   function saveAuth(authPayload) {
     localStorage.setItem('pharmacm_token', authPayload.access)
+    if (authPayload.refresh) {
+      localStorage.setItem('pharmacm_refresh', authPayload.refresh)
+    }
     localStorage.setItem('pharmacm_user', JSON.stringify(authPayload.user))
     setUser(authPayload.user)
+    return authPayload
+  }
+
+  async function login(phoneNumber, password) {
+    const data = await api.login(phoneNumber, password)
+    return saveAuth(data)
+  }
+
+  async function registerUser(formFields) {
+    const data = await api.registerUser(formFields)
+    return saveAuth(data)
+  }
+
+  async function registerPharmacy(formFields) {
+    const data = await api.registerPharmacy(formFields)
+    return saveAuth(data)
   }
 
   function logout() {
     localStorage.removeItem('pharmacm_token')
+    localStorage.removeItem('pharmacm_refresh')
     localStorage.removeItem('pharmacm_user')
     setUser(null)
   }
 
   return (
-    <AuthContext.Provider value={{ user, saveAuth, logout, location, setLocation }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        login,
+        registerUser,
+        registerPharmacy,
+        logout,
+        location,
+        setLocation,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   )

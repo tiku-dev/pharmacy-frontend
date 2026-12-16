@@ -120,10 +120,16 @@ export default function PharmacyDashboardPage() {
             <h1 className="text-xl font-bold text-slate-900">{t('pharmacyDashTitle')}</h1>
             {activePharmacy && (
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 font-semibold text-teal-800">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  {t('verifiedBadge')} — {activePharmacy.onpc_license_number}
-                </span>
+                {activePharmacy.is_verified ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 font-semibold text-teal-800">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    {t('verifiedBadge')} — {activePharmacy.onpc_license_number}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 font-semibold text-amber-800">
+                    {t('pendingVerification')} — {activePharmacy.onpc_license_number}
+                  </span>
+                )}
                 <span>• {activePharmacy.neighborhood}</span>
                 <span>• WA: {activePharmacy.whatsapp_number}</span>
               </div>

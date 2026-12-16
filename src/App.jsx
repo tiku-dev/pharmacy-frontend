@@ -1,6 +1,10 @@
 /**
  * Root React Router configuration for PharmaCM.
  *
+ * Auth routes (SimpleJWT):
+ *   /login          -> Sign in with phone + password (or 1-click demo accounts)
+ *   /register       -> Register as Patient OR Register a Pharmacy
+ *
  * Patient PWA routes:
  *   /               -> Live Pharmacie de Garde Map & Offline Directory
  *   /search         -> Smart FR/EN Medicine Search
@@ -15,6 +19,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { LanguageProvider } from './context/LanguageContext'
 import { AuthProvider } from './context/AuthContext'
 import Navbar from './components/Navbar'
+import LoginPage from './pages/auth/LoginPage'
+import RegisterPage from './pages/auth/RegisterPage'
 import GardeMapPage from './pages/patient/GardeMapPage'
 import MedicineSearchPage from './pages/patient/MedicineSearchPage'
 import BroadcastPage from './pages/patient/BroadcastPage'
@@ -30,6 +36,8 @@ export default function App() {
             <Navbar />
             <main>
               <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
                 <Route path="/" element={<GardeMapPage />} />
                 <Route path="/search" element={<MedicineSearchPage />} />
                 <Route path="/broadcast" element={<BroadcastPage />} />
