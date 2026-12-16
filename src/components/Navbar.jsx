@@ -30,6 +30,9 @@ export default function Navbar() {
     { to: '/search', label: t('navSearch'), icon: Search },
     { to: '/broadcast', label: t('navBroadcast'), icon: Radio },
     { to: '/pharmacy', label: t('navPharmacy'), icon: Building2 },
+    ...(user?.role === 'ADMIN'
+      ? [{ to: '/admin-dashboard', label: 'Admin', icon: ShieldCheck }]
+      : []),
   ]
 
   function isActive(path) {

@@ -32,7 +32,9 @@ export default function LoginPage() {
     setSubmitting(true)
     try {
       const data = await login(phone, pass)
-      if (data.user?.role === 'PHARMACIST') {
+      if (data.user?.role === 'ADMIN') {
+        navigate('/admin-dashboard')
+      } else if (data.user?.role === 'PHARMACIST') {
         navigate('/pharmacy')
       } else {
         navigate('/')

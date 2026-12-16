@@ -26,6 +26,7 @@ import MedicineSearchPage from './pages/patient/MedicineSearchPage'
 import BroadcastPage from './pages/patient/BroadcastPage'
 import RequestTrackerPage from './pages/patient/RequestTrackerPage'
 import PharmacyDashboardPage from './pages/pharmacy/PharmacyDashboardPage'
+import AdminDashboardPage from './pages/admin/AdminDashboardPage'
 
 export default function App() {
   return (
@@ -43,6 +44,7 @@ export default function App() {
                 <Route path="/broadcast" element={<BroadcastPage />} />
                 <Route path="/requests/:id" element={<RequestTrackerPage />} />
                 <Route path="/pharmacy" element={<PharmacyDashboardPage />} />
+                <Route path="/admin-dashboard" element={<AdminDashboardPage />} />
               </Routes>
             </main>
           </div>

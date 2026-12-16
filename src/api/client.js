@@ -151,4 +151,59 @@ export const api = {
       body: JSON.stringify({ whatsapp_number: whatsappNumber, message }),
     })
   },
+
+  // --- Admin Dashboard (requires ADMIN SimpleJWT token) ---
+  admin: {
+    getOverview() {
+      return request('/api/admin/overview/')
+    },
+    getPharmacies(q = '') {
+      return request(`/api/admin/pharmacies/?q=${encodeURIComponent(q)}`)
+    },
+    createPharmacy(body) {
+      return request('/api/admin/pharmacies/', { method: 'POST', body: JSON.stringify(body) })
+    },
+    updatePharmacy(id, body) {
+      return request(`/api/admin/pharmacies/${id}/`, { method: 'PATCH', body: JSON.stringify(body) })
+    },
+    deletePharmacy(id) {
+      return request(`/api/admin/pharmacies/${id}/`, { method: 'DELETE' })
+    },
+    getMedications(q = '') {
+      return request(`/api/admin/medications/?q=${encodeURIComponent(q)}`)
+    },
+    createMedication(body) {
+      return request('/api/admin/medications/', { method: 'POST', body: JSON.stringify(body) })
+    },
+    updateMedication(id, body) {
+      return request(`/api/admin/medications/${id}/`, { method: 'PATCH', body: JSON.stringify(body) })
+    },
+    deleteMedication(id) {
+      return request(`/api/admin/medications/${id}/`, { method: 'DELETE' })
+    },
+    getUsers(q = '') {
+      return request(`/api/admin/users/?q=${encodeURIComponent(q)}`)
+    },
+    updateUser(id, body) {
+      return request(`/api/admin/users/${id}/`, { method: 'PATCH', body: JSON.stringify(body) })
+    },
+    deleteUser(id) {
+      return request(`/api/admin/users/${id}/`, { method: 'DELETE' })
+    },
+    getActivity() {
+      return request('/api/admin/activity/')
+    },
+    updateRequest(id, body) {
+      return request(`/api/admin/requests/${id}/`, { method: 'PATCH', body: JSON.stringify(body) })
+    },
+    deleteRequest(id) {
+      return request(`/api/admin/requests/${id}/`, { method: 'DELETE' })
+    },
+    updateReservation(id, body) {
+      return request(`/api/admin/reservations/${id}/`, { method: 'PATCH', body: JSON.stringify(body) })
+    },
+    getWhatsAppLogs(direction = '') {
+      return request(`/api/admin/whatsapp-logs/?direction=${encodeURIComponent(direction)}`)
+    },
+  },
 }
