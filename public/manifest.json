@@ -1,0 +1,16 @@
+{
+  "name": "PharmaCM — Verified Pharmacy Locator",
+  "short_name": "PharmaCM",
+  "description": "Verified ONPC Pharmacies de Garde & Real-Time Medicine Stock Locator for Cameroon.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

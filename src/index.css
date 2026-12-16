@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* Keep Leaflet map controls layered cleanly below sticky headers and modals */
+.leaflet-container {
+  z-index: 10;
+  font-family: inherit;
+}
