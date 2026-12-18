@@ -32,6 +32,7 @@ export default function RegisterPage() {
   const [neighborhood, setNeighborhood] = useState('')
   const [landmark, setLandmark] = useState('')
   const [whatsappNumber, setWhatsappNumber] = useState('')
+  const [pharmacyEmail, setPharmacyEmail] = useState('')
   const [openingHours, setOpeningHours] = useState('07:30 - 20:30')
   const [latitude, setLatitude] = useState(String(location.lat))
   const [longitude, setLongitude] = useState(String(location.lng))
@@ -74,6 +75,7 @@ export default function RegisterPage() {
           neighborhood,
           address_landmark: landmark,
           whatsapp_number: whatsappNumber || phoneNumber,
+          email: pharmacyEmail,
           opening_hours: openingHours,
           latitude: Number(latitude) || 3.8648,
           longitude: Number(longitude) || 11.5194,
@@ -274,6 +276,20 @@ export default function RegisterPage() {
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('pharmacyEmailLabel')}
+                </label>
+                <input
+                  type="email"
+                  required
+                  placeholder="contact@pharmacie-espoir.cm"
+                  value={pharmacyEmail}
+                  onChange={(e) => setPharmacyEmail(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+                />
               </div>
 
               {/* GPS Coordinates */}

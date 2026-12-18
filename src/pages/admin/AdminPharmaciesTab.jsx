@@ -3,10 +3,10 @@
  */
 
 import { useState } from 'react'
-import { ShieldCheck, Trash2, Plus, Search } from 'lucide-react'
+import { ShieldCheck, Trash2, Plus, Search, Eye } from 'lucide-react'
 import { api } from '../../api/client'
 
-export default function AdminPharmaciesTab({ pharmacies, onRefresh }) {
+export default function AdminPharmaciesTab({ pharmacies, onRefresh, onReviewPharmacy }) {
   const [query, setQuery] = useState('')
   const [showAdd, setShowAdd] = useState(false)
   const [form, setForm] = useState({
@@ -17,13 +17,14 @@ export default function AdminPharmaciesTab({ pharmacies, onRefresh }) {
     address_landmark: '',
     phone_number: '+237677',
     whatsapp_number: '+237677',
+    email: '',
     latitude: '3.8648',
     longitude: '11.5194',
   })
   const [error, setError] = useState('')
 
   const filtered = pharmacies.filter((p) => {
-    const text = `${p.name} ${p.neighborhood} ${p.city} ${p.onpc_license_number}`.toLowerCase()
+    const text = `${p.name} ${p.neighborhood} ${p.city} ${p.onpc_license_number} ${p.email || ''}`.toLowerCase()
     return text.includes(query.toLowerCase())
   })
 
@@ -49,7 +50,7 @@ export default function AdminPharmaciesTab({ pharmacies, onRefresh }) {
         is_verified: true,
       })
       setShowAdd(false)
-      setForm({ ...form, name: '', onpc_license_number: '', neighborhood: '', address_landmark: '' })
+      setForm({ ...form, name: '', onpc_license_number: '', neighborhood: '', address_landmark: '', email: '' })
       onRefresh()
     } catch (err) {
       setError(err.message)
@@ -86,6 +87,7 @@ export default function AdminPharmaciesTab({ pharmacies, onRefresh }) {
           <input required placeholder="Neighborhood" value={form.neighborhood} onChange={(e) => setForm({ ...form, neighborhood: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-xs" />
           <input required placeholder="Address Landmark" value={form.address_landmark} onChange={(e) => setForm({ ...form, address_landmark: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-xs sm:col-span-2" />
           <input required placeholder="Phone (+237...)" value={form.phone_number} onChange={(e) => setForm({ ...form, phone_number: e.target.value, whatsapp_number: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+          <input type="email" placeholder="Email (optional)" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-xs sm:col-span-3" />
           {error && <div className="text-xs text-red-600 sm:col-span-3">{error}</div>}
           <div className="flex justify-end gap-2 sm:col-span-3">
             <button type="button" onClick={() => setShowAdd(false)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold">Cancel</button>
@@ -109,20 +111,24 @@ export default function AdminPharmaciesTab({ pharmacies, onRefresh }) {
               <tr key={p.id} className="hover:bg-slate-50/70">
                 <td className="px-4 py-3">
                   <div className="font-bold text-slate-900">{p.name}</div>
-                  <div className="text-[11px] text-slate-500">{p.neighborhood}, {p.city} • {p.phone_number}</div>
+                  <div className="text-[11px] text-slate-500">
+                    {p.neighborhood}, {p.city} • {p.phone_number}
+                    {p.email ? ` • ${p.email}` : ''}
+                  </div>
                 </td>
                 <td className="px-4 py-3 font-mono text-[11px] text-slate-700">{p.onpc_license_number}</td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-1.5">
                     <button
                       type="button"
-                      onClick={() => handlePatch(p.id, { is_verified: !p.is_verified })}
+                      onClick={() => onReviewPharmacy(p)}
+                      title="Review submitted details"
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                        p.is_verified ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800'
+                        p.is_verified ? 'bg-teal-100 text-teal-800 hover:bg-teal-200' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'
                       }`}
                     >
                       <ShieldCheck className="h-3 w-3" />
-                      {p.is_verified ? 'Verified' : 'Pending'}
+                      {p.is_verified ? 'Verified' : 'Pending (Review)'}
                     </button>
                     <button
                       type="button"
@@ -145,14 +151,25 @@ export default function AdminPharmaciesTab({ pharmacies, onRefresh }) {
                   </div>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(p.id, p.name)}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
-                    aria-label="Delete pharmacy"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => onReviewPharmacy(p)}
+                      className="rounded-lg p-1.5 text-slate-500 hover:bg-teal-50 hover:text-teal-700"
+                      aria-label="Review pharmacy details"
+                      title="Review details"
+                    >
+                      <Eye className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(p.id, p.name)}
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                      aria-label="Delete pharmacy"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

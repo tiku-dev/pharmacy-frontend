@@ -160,6 +160,9 @@ export const api = {
     getPharmacies(q = '') {
       return request(`/api/admin/pharmacies/?q=${encodeURIComponent(q)}`)
     },
+    getPharmacy(id) {
+      return request(`/api/admin/pharmacies/${id}/`)
+    },
     createPharmacy(body) {
       return request('/api/admin/pharmacies/', { method: 'POST', body: JSON.stringify(body) })
     },

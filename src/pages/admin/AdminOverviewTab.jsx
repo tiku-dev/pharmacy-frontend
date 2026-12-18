@@ -2,9 +2,9 @@
  * Admin Overview Tab: KPI stat cards + 1-click Pending ONPC Approvals queue.
  */
 
-import { ShieldCheck, Users, Building2, Pill, Radio, Lock, MessageCircle } from 'lucide-react'
+import { Eye, Users, Building2, Pill, Radio, Lock, MessageCircle } from 'lucide-react'
 
-export default function AdminOverviewTab({ overview, onApprovePharmacy }) {
+export default function AdminOverviewTab({ overview, onReviewPharmacy }) {
   if (!overview) return null
   const { kpis, pending_pharmacies: pending, whatsapp_mode: waMode } = overview
 
@@ -56,15 +56,16 @@ export default function AdminOverviewTab({ overview, onApprovePharmacy }) {
                   <div className="text-sm font-bold text-slate-900">{p.name}</div>
                   <div className="text-xs text-slate-600">
                     ONPC: <strong>{p.onpc_license_number}</strong> • {p.neighborhood}, {p.city} • {p.phone_number}
+                    {p.email ? ` • ${p.email}` : ''}
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => onApprovePharmacy(p.id)}
+                  onClick={() => onReviewPharmacy(p)}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-800"
                 >
-                  <ShieldCheck className="h-4 w-4" />
-                  Approve ONPC
+                  <Eye className="h-4 w-4" />
+                  Review & Verify
                 </button>
               </div>
             ))}

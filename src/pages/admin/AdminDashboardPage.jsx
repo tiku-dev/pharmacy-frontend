@@ -30,6 +30,7 @@ import AdminMedicationsTab from './AdminMedicationsTab'
 import AdminUsersTab from './AdminUsersTab'
 import AdminActivityTab from './AdminActivityTab'
 import AdminWhatsAppTab from './AdminWhatsAppTab'
+import PharmacyReviewModal from './PharmacyReviewModal'
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -54,6 +55,8 @@ export default function AdminDashboardPage() {
   const [waDir, setWaDir] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [reviewPharmacy, setReviewPharmacy] = useState(null)
+  const [reviewLoading, setReviewLoading] = useState(false)
 
   const loadAll = useCallback(async () => {
     if (!isAdmin) return
@@ -87,8 +90,35 @@ export default function AdminDashboardPage() {
     return () => clearTimeout(timer)
   }, [isAdmin, loadAll])
 
-  async function handleApprovePharmacy(pharmacyId) {
+  async function handleOpenReview(pharmacy) {
+    setReviewPharmacy(pharmacy)
+    setReviewLoading(true)
+    try {
+      const fresh = await api.admin.getPharmacy(pharmacy.id)
+      setReviewPharmacy(fresh)
+    } catch {
+      // Keep the passed-in pharmacy summary if refresh fails
+    } finally {
+      setReviewLoading(false)
+    }
+  }
+
+  async function handleVerifyPharmacy(pharmacyId) {
     await api.admin.updatePharmacy(pharmacyId, { is_verified: true })
+    setReviewPharmacy(null)
+    loadAll()
+  }
+
+  async function handleRevokePharmacy(pharmacyId) {
+    await api.admin.updatePharmacy(pharmacyId, { is_verified: false })
+    setReviewPharmacy(null)
+    loadAll()
+  }
+
+  async function handleDeletePharmacy(pharmacy) {
+    if (!window.confirm(`Delete ${pharmacy.name}?`)) return
+    await api.admin.deletePharmacy(pharmacy.id)
+    setReviewPharmacy(null)
     loadAll()
   }
 
@@ -163,10 +193,14 @@ export default function AdminDashboardPage() {
 
       {/* Active Tab Content */}
       {activeTab === 'overview' && (
-        <AdminOverviewTab overview={overview} onApprovePharmacy={handleApprovePharmacy} />
+        <AdminOverviewTab overview={overview} onReviewPharmacy={handleOpenReview} />
       )}
       {activeTab === 'pharmacies' && (
-        <AdminPharmaciesTab pharmacies={pharmacies} onRefresh={loadAll} />
+        <AdminPharmaciesTab
+          pharmacies={pharmacies}
+          onRefresh={loadAll}
+          onReviewPharmacy={handleOpenReview}
+        />
       )}
       {activeTab === 'medications' && (
         <AdminMedicationsTab medications={medications} onRefresh={loadAll} />
@@ -179,6 +213,21 @@ export default function AdminDashboardPage() {
       )}
       {activeTab === 'whatsapp' && (
         <AdminWhatsAppTab waData={waData} onFilterChange={setWaDir} />
+      )}
+
+      {/* Pharmacy Verification Review Modal */}
+      {(reviewPharmacy || reviewLoading) && (
+        <PharmacyReviewModal
+          pharmacy={reviewPharmacy}
+          loading={reviewLoading}
+          onClose={() => {
+            setReviewPharmacy(null)
+            setReviewLoading(false)
+          }}
+          onVerify={handleVerifyPharmacy}
+          onRevoke={handleRevokePharmacy}
+          onDelete={handleDeletePharmacy}
+        />
       )}
     </div>
   )
